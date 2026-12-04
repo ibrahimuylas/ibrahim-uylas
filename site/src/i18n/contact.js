@@ -62,7 +62,7 @@ const contact = {
     messageRequired: 'Enter your message.',
     messageTooShort: 'Your message must be at least 10 characters long.',
     privacy: 'I’ll only use your details to reply to your message.',
-    submitting: 'Sending',
+    submitting: 'Sending…',
     submit: 'Send message',
     success: 'Thanks for your message. I’ll get back to you as soon as I can.',
     error:

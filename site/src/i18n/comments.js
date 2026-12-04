@@ -43,7 +43,7 @@ const labels = {
     saveError: 'Your comment could not be saved. Please try again.',
     saved: 'Your comment is live.',
     savedWithEmail:
-      'Your comment is live. Confirm your email address to turn on reply notifications.',
+      'Your comment is live. Use the link in your email to turn on reply notifications.',
     replying: name => `Replying to ${name}.`,
     cancel: 'Cancel',
     name: 'Your name',
@@ -63,7 +63,7 @@ const labels = {
       'Your email address stays private. Comments appear automatically and may be hidden by a moderator.',
     edited: 'Edited',
     reply: 'Reply',
-    loadError: 'Comments could not be loaded.',
+    loadError: 'Comments are temporarily unavailable.',
     discussion: 'Discussion',
     count: count => `${count} ${count === 1 ? 'comment' : 'comments'}`,
     first: 'You can start the conversation.',
