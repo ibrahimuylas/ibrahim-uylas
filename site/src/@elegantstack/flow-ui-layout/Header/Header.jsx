@@ -6,7 +6,9 @@ import useSiteMetadata from '@helpers-blog/useSiteMetadata'
 import { HeaderLogo } from '@layout/Header/Header.Logo'
 import { HeaderColorMode } from '@layout/Header/Header.ColorMode'
 import BlogSearch from '../../../components/BlogSearch'
-import LanguageSelector from '../../../i18n/LanguageSelector'
+import LanguageSelector, {
+  LanguageSuggestion
+} from '../../../i18n/LanguageSelector'
 import { copy, localizeMenu } from '../../../i18n/copy'
 import { getLanguageLinks, getPageLanguage } from '../../../i18n/language'
 
@@ -127,13 +129,14 @@ export const Header = ({ children }) => {
                 darkLabel={labels.themeDark}
               />
             )}
-            <LanguageSelector
-              pathname={pathname}
-              language={language}
-              links={languageLinks}
-            />
+            <LanguageSelector language={language} links={languageLinks} />
           </Box>
         </Flex>
+        <LanguageSuggestion
+          pathname={pathname}
+          language={language}
+          links={languageLinks}
+        />
       </Container>
       {children}
     </Box>

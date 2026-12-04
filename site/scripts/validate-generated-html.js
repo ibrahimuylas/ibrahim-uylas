@@ -602,6 +602,21 @@ const languageFailures = translations.flatMap(({ tr, en }) =>
 
     const alternate = language === 'tr' ? en : tr
     const alternateLanguage = getPageLanguage(alternate)
+    const suggestion =
+      extractElement(html, 'data-language-suggestion="true"') || ''
+    const suggestionText =
+      alternateLanguage === 'en'
+        ? 'Read this page in English'
+        : 'Bu sayfayı Türkçe oku'
+    if (
+      !suggestion.includes(`href="${alternate}"`) ||
+      !suggestion.includes(`lang="${alternateLanguage}"`) ||
+      decodeHtmlText(suggestion) !== suggestionText
+    )
+      failures.push(
+        `${route}: missing language suggestion with readable link text`
+      )
+
     const languageSwitch =
       extractElement(html, 'data-language-switch="true"') || ''
     const switchLinks = [...languageSwitch.matchAll(/<a\b[^>]*>/gi)].map(

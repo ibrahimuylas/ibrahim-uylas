@@ -148,14 +148,11 @@ function rememberPreference(language) {
   }
 }
 
-export default function LanguageSelector({ pathname, language, links }) {
+export function LanguageSuggestion({ pathname, language, links }) {
   const [suggestion, setSuggestion] = useState(null)
-  const [pendingLanguage, setPendingLanguage] = useState(null)
-  const navigationTimer = useRef()
+  const alternate = language === 'tr' ? 'en' : 'tr'
 
   useEffect(() => {
-    if (!links) return undefined
-
     const update = () => {
       setSuggestion(
         getLanguageSuggestion(
@@ -166,25 +163,73 @@ export default function LanguageSelector({ pathname, language, links }) {
         )
       )
     }
-    const reset = () => {
-      setPendingLanguage(null)
-      update()
-    }
     update()
-    window.addEventListener('pageshow', reset)
+    window.addEventListener('pageshow', update)
     window.addEventListener('storage', update)
+    window.addEventListener('languagechange', update)
+    return () => {
+      window.removeEventListener('pageshow', update)
+      window.removeEventListener('storage', update)
+      window.removeEventListener('languagechange', update)
+    }
+  }, [pathname])
+
+  if (!links) return null
+
+  return (
+    <Box
+      as='nav'
+      aria-label={language === 'en' ? 'Suggested language' : 'Önerilen dil'}
+      hidden={suggestion !== alternate}
+      sx={{ textAlign: 'center' }}
+    >
+      <Box
+        as='a'
+        data-language-suggestion='true'
+        href={links[alternate]}
+        hrefLang={alternate}
+        lang={alternate}
+        onClick={event => {
+          rememberPreference(alternate)
+          // Let the browser load the new language's document and search index.
+          event.stopPropagation()
+        }}
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          minHeight: 48,
+          px: 3,
+          color: 'heading',
+          touchAction: 'manipulation',
+          textUnderlineOffset: '0.18em',
+          '&:focus-visible': { outline: '2px solid currentColor' }
+        }}
+      >
+        {alternate === 'en'
+          ? 'Read this page in English'
+          : 'Bu sayfayı Türkçe oku'}
+      </Box>
+    </Box>
+  )
+}
+
+export default function LanguageSelector({ language, links }) {
+  const [pendingLanguage, setPendingLanguage] = useState(null)
+  const navigationTimer = useRef()
+
+  useEffect(() => {
+    const reset = () => setPendingLanguage(null)
+    window.addEventListener('pageshow', reset)
     return () => {
       window.clearTimeout(navigationTimer.current)
       window.removeEventListener('pageshow', reset)
-      window.removeEventListener('storage', update)
     }
-  }, [links, pathname])
+  }, [links])
 
   if (!links) return null
 
   const select = (event, selectedLanguage) => {
     rememberPreference(selectedLanguage)
-    setSuggestion(null)
 
     if (
       event.button !== 0 ||
@@ -226,7 +271,6 @@ export default function LanguageSelector({ pathname, language, links }) {
     >
       {Object.entries(links).map(([targetLanguage, href]) => {
         const code = targetLanguage.toUpperCase()
-        const isSuggested = targetLanguage === suggestion
 
         return (
           <Box
@@ -238,13 +282,7 @@ export default function LanguageSelector({ pathname, language, links }) {
             data-highlighted={targetLanguage === highlightedLanguage}
             aria-label={`${code} ${languageNames[targetLanguage]}`}
             aria-current={targetLanguage === language ? 'page' : undefined}
-            title={
-              isSuggested
-                ? targetLanguage === 'en'
-                  ? 'Read this page in English'
-                  : 'Bu sayfayı Türkçe oku'
-                : languageNames[targetLanguage]
-            }
+            title={languageNames[targetLanguage]}
             onClick={event => select(event, targetLanguage)}
             sx={{ ...linkStyle, ...flagStyles[targetLanguage] }}
           >
