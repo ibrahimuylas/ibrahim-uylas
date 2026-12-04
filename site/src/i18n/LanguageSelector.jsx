@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { FaCheck } from 'react-icons/fa'
 import { Box, Flex } from 'theme-ui'
-import { getLanguageSuggestion, languageNames, preferenceKey } from './language'
+import { languageNames, rememberPreference } from './language'
 
 const switchDuration = 160
 const reduceMotion = '(prefers-reduced-motion: reduce)'
@@ -130,87 +130,6 @@ const checkStyle = {
     width: 8,
     height: 8
   }
-}
-
-function readPreference() {
-  try {
-    return window.localStorage.getItem(preferenceKey)
-  } catch {
-    return null
-  }
-}
-
-function rememberPreference(language) {
-  try {
-    window.localStorage.setItem(preferenceKey, language)
-  } catch {
-    // The links remain usable when the browser denies storage.
-  }
-}
-
-export function LanguageSuggestion({ pathname, language, links }) {
-  const [suggestion, setSuggestion] = useState(null)
-  const alternate = language === 'tr' ? 'en' : 'tr'
-
-  useEffect(() => {
-    const update = () => {
-      setSuggestion(
-        getLanguageSuggestion(
-          pathname,
-          readPreference(),
-          window.navigator.languages ||
-            [window.navigator.language].filter(Boolean)
-        )
-      )
-    }
-    update()
-    window.addEventListener('pageshow', update)
-    window.addEventListener('storage', update)
-    window.addEventListener('languagechange', update)
-    return () => {
-      window.removeEventListener('pageshow', update)
-      window.removeEventListener('storage', update)
-      window.removeEventListener('languagechange', update)
-    }
-  }, [pathname])
-
-  if (!links) return null
-
-  return (
-    <Box
-      as='nav'
-      aria-label={language === 'en' ? 'Suggested language' : 'Önerilen dil'}
-      hidden={suggestion !== alternate}
-      sx={{ textAlign: 'center' }}
-    >
-      <Box
-        as='a'
-        data-language-suggestion='true'
-        href={links[alternate]}
-        hrefLang={alternate}
-        lang={alternate}
-        onClick={event => {
-          rememberPreference(alternate)
-          // Let the browser load the new language's document and search index.
-          event.stopPropagation()
-        }}
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          minHeight: 48,
-          px: 3,
-          color: 'heading',
-          touchAction: 'manipulation',
-          textUnderlineOffset: '0.18em',
-          '&:focus-visible': { outline: '2px solid currentColor' }
-        }}
-      >
-        {alternate === 'en'
-          ? 'Read this page in English'
-          : 'Bu sayfayı Türkçe oku'}
-      </Box>
-    </Box>
-  )
 }
 
 export default function LanguageSelector({ language, links }) {

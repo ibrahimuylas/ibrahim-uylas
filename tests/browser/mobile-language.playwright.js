@@ -41,10 +41,54 @@ async page => {
       ? route.continue()
       : route.abort()
   )
+  // Sample the first entrance before hydration can finish the animation.
+  await page.addInitScript(() => {
+    document.addEventListener('animationstart', event => {
+      const card = event.target
+      if (
+        !card.matches('nav[data-open="true"]') ||
+        !card.querySelector('[data-language-suggestion]')
+      )
+        return
+      const animation = card
+        .getAnimations()
+        .find(a => a.animationName === event.animationName)
+      if (!animation) return
+      const initialTime = animation.currentTime
+      const { delay, duration } = animation.effect.getTiming()
+      const frames = [0, 0.25, 0.5, 1].map(progress => {
+        animation.currentTime = delay + duration * progress
+        const { top, bottom } = card.getBoundingClientRect()
+        return { top, bottom, opacity: Number(getComputedStyle(card).opacity) }
+      })
+      animation.currentTime = initialTime
+      window.mobileNoticeEntrance = frames
+    })
+  })
   await page.goto(origin + tr)
   if (!(await page.evaluate(() => navigator.maxTouchPoints > 0)))
     throw new Error('Use a touch-enabled mobile device profile')
   await suggestion.waitFor()
+  const notification = page.getByRole('navigation', { name: 'Önerilen dil' })
+  await notification.evaluate(el =>
+    Promise.all(el.getAnimations().map(a => a.finished))
+  )
+  const [start, early, middle, end] = await page.evaluate(
+    () => window.mobileNoticeEntrance
+  )
+  if (
+    start.bottom > 1 ||
+    early.bottom <= start.bottom ||
+    early.top >= 0 ||
+    middle.top <= early.top ||
+    middle.top >= end.top ||
+    early.opacity < 0.99 ||
+    middle.opacity < 0.99
+  )
+    throw new Error(
+      'The solid mobile notification must travel down from outside the screen'
+    )
+  const rect = await notification.boundingBox()
   const size = await suggestion.boundingBox()
   const viewport = page.viewportSize()
   if (size.height < 44 || size.y < 0 || size.y + size.height > viewport.height)
@@ -52,6 +96,84 @@ async page => {
       'The suggestion must be visible and tappable without scrolling'
     )
 
+  if (
+    rect.y > 20 ||
+    rect.height > 48 ||
+    Math.abs(rect.x + rect.width / 2 - viewport.width / 2) > 2
+  )
+    throw new Error(
+      'The compact notification must enter at the top of the viewport'
+    )
+  await page.evaluate(() => window.scrollBy({ top: 540, behavior: 'instant' }))
+  const scrolled = await notification.boundingBox()
+  if (Math.abs(scrolled.y - rect.y) > 1)
+    throw new Error('Scrolling must keep the notification at the screen edge')
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+
+  // Switching the site theme must also invert an already-visible notification.
+  const darkModeToggle = page.getByRole('button', {
+    name: 'Koyu temaya geç',
+    exact: true
+  })
+  const lightModeToggle = page.getByRole('button', {
+    name: 'Açık temaya geç',
+    exact: true
+  })
+  const startsLight = await darkModeToggle.isVisible()
+  for (const inverseIsLight of [startsLight, !startsLight]) {
+    const toggle = inverseIsLight ? darkModeToggle : lightModeToggle
+    await toggle.press('Enter')
+    await page.waitForFunction(
+      light => {
+        const card = document
+          .querySelector('[data-language-suggestion]')
+          .closest('nav')
+        const color = getComputedStyle(card).backgroundColor
+        const channels = color.match(/\d+/g).slice(0, 3).map(Number)
+        return channels.every(channel =>
+          light ? channel > 200 : channel < 100
+        )
+      },
+      inverseIsLight,
+      { timeout: 2000 }
+    )
+  }
+
+  // Let a reader finish interacting before the notification expires.
+  await suggestion.focus()
+  await page.waitForTimeout(8300)
+  if (!(await suggestion.isVisible()))
+    throw new Error('Focus must pause expiry')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await notification.waitFor({ state: 'hidden', timeout: 9000 })
+  if (new URL(page.url()).pathname !== tr)
+    throw new Error('Expiry must keep the original page')
+
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  await suggestion.waitFor()
+
+  const close = page.getByRole('button', {
+    name: 'Dismiss language suggestion'
+  })
+  await close.tap()
+  await suggestion.waitFor({ state: 'hidden' })
+  await page.reload()
+  await page
+    .getByRole('button', { name: 'Arama', exact: true })
+    .first()
+    .waitFor()
+  if (await suggestion.isVisible())
+    throw new Error('Dismissal must survive a reload')
+  if (await page.evaluate(() => localStorage.getItem('site-language-v1')))
+    throw new Error(
+      'Dismissing a suggestion must preserve the language preference'
+    )
+
+  // A fresh visit can accept the suggestion.
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
   await suggestion.tap()
   await page.waitForURL(origin + en)
   await page.locator('html[lang="en"] h1').waitFor()

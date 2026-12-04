@@ -4,6 +4,22 @@ const languageNames = { tr: 'Türkçe', en: 'English' }
 const fallbackLinkTitle = { tr: 'Page in Turkish', en: 'İngilizce sayfa' }
 const preferenceKey = 'site-language-v1'
 
+function readPreference() {
+  try {
+    return window.localStorage.getItem(preferenceKey)
+  } catch {
+    return null
+  }
+}
+
+function rememberPreference(language) {
+  try {
+    window.localStorage.setItem(preferenceKey, language)
+  } catch {
+    // The links remain usable when the browser denies storage.
+  }
+}
+
 const normalizePath = pathname =>
   pathname === '/' || pathname.endsWith('.html')
     ? pathname
@@ -78,6 +94,8 @@ module.exports = {
   getSourcePath,
   languageNames,
   normalizePath,
+  readPreference,
+  rememberPreference,
   preferenceKey,
   shouldNoIndex
 }
