@@ -17,7 +17,10 @@ export function Gallery({ dog, index = 0, change, onOpen, compact = false, selec
       if (photos.length > 1 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.5) step(dx < 0 ? 1 : -1);
       touch.current = null;
     }}>
-      <button className="photo-open" onClick={onOpen} aria-label={translate(`${compact ? 'Select' : 'Enlarge photo of'} ${dog.name}`)}>
+      <button className="photo-open" onClick={event => {
+        event.currentTarget.focus({preventScroll:true});
+        onOpen();
+      }} aria-label={translate(`${compact ? 'Select' : 'Enlarge photo of'} ${dog.name}`)}>
         <img key={current.id} src={compact ? thumbnailSource(current.src) : current.src} decoding="async" style={{objectPosition:current.objectPosition}} alt={translate(mediaDescription(dog,current,index))} draggable="false" />
       </button>
       {current.kind==='ai-concept' && <span className="media-kind ai-label">{translate(current.label)}</span>}
