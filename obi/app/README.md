@@ -155,3 +155,14 @@ Selected editorial design published to https://obi.uylas.net as production deplo
 ## Commit preparation reconciliation — 16 November 2026
 
 Prepared against the clean `codex/obi-family-archive` checkout so the confirmed October upload identities and real-photo-only sibling concepts remain intact. The accepted November Obi concept retains its actual input provenance (new real photo plus an archived composition/style reference); it is not labelled as a real-photo-only generation. Historical corrected concepts, manifests and regression assertions are preserved.
+
+## Care calendar
+
+Open **Care Calendar** in the main menu or **Records → Obi’s Care Calendar** (direct links `/#care` and `/tr#care`). The page reads checked-in records from `src/data/care.json`. Changes use the local repository workflow.
+
+From `obi/app`, run `npm run care -- second-appointment` to edit the appointment in your usual editor (`VISUAL`, `EDITOR`, or `vi`). For a new event, use a new lowercase, hyphenated ID, for example `npm run care -- follow-up-visit`. You can also pass a JSON file containing the event value after the ID. Use the seeded records as field examples. Add Turkish translations for new English descriptions in `src/data/tr.json`.
+
+- Enter the London event date as `YYYY-MM-DD` and optional local time as `HH:mm`. Leave unknowns null. Status is `planned`, `completed` or `cancelled`. The command records creation and edit timestamps and keeps previous values under **Previous values** on the corrected record.
+- Use `visit` for an appointment. After the visit, update its status and clinician, then add a `vaccination` record with the visit’s ID in `visitId` and all administered products in `vaccines`. Use separate `collection` and `administration` events for taking medication home and giving it. Record a future application only when confirmed.
+- For a confirmed plan entitlement, add an item to the completed visit’s `benefits` array, e.g. `{"planId":"little-paws","service":"One additional vet consultation"}`. Use the exact included service from that plan. Discounts and expected debits do not consume entitlements.
+- For a new food or membership period, use a fresh ID, copy the previous event value, update the dates and details, and pass `--current` to select it for the sidebar. Prior events remain in their original months. For a fee change within the same membership, edit its `monthlyGBP` and `effectiveFrom` together and keep the membership start date in `date`. The former price and period remain in the record history.

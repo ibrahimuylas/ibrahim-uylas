@@ -16,7 +16,7 @@ export function ObiPage({dog, dogs, record, index, change, openPhoto, openProfil
         <p className="obi-lead">{translate('Our girl. A little merle, a whole new chapter.')}</p>
         <dl className="obi-key-dates">
           <div><CalendarBlank size={29} aria-hidden="true"/><div><dt>{translate('BORN')}</dt><dd>{translate(dog.facts.Born)}</dd></div></div>
-          <div><CalendarBlank size={29} aria-hidden="true"/><div><dt>{translate('COMING HOME')}</dt><dd>{translate(dog.facts['Coming home'])}</dd><small>{translate('(approximate)')}</small></div></div>
+          <div><CalendarBlank size={29} aria-hidden="true"/><div><dt>{translate('COMING HOME')}</dt><dd>{translate(dog.facts['Coming home'])}</dd></div></div>
         </dl>
         <dl className="obi-facts">
           {Object.entries(dog.facts).filter(([key])=>key!=='Born'&&key!=='Coming home').map(([key,value])=><div key={key}><dt>{translate(key)}</dt><dd>{translate(value)}</dd></div>)}
@@ -35,7 +35,7 @@ export function ObiPage({dog, dogs, record, index, change, openPhoto, openProfil
       <ol className="obi-milestones">
         <li><time dateTime={record.birthDate}>{formatDate(record.birthDate)}</time><h3>{translate('Hello, Obi.')}</h3><p>{translate('Born to Billie and Zane. Birth date confirmed by her family.')}</p></li>
         <li><time dateTime={record.confirmedAt}>{formatDate(record.confirmedAt)}</time><h3>{translate('Our girl, at last.')}</h3><p>{translate('Puppy 03 is Obi. Her family confirmed her identity and shared her seven-week portrait.')}</p></li>
-        <li><time dateTime={record.expectedHomeDate}>{translate('Around 28 November 2026')}</time><h3>{translate('Coming home.')}</h3><p>{translate('Her expected homecoming. The date is approximate; the first chapter together is still ahead.')}</p></li>
+        <li><time dateTime={record.homeDate}>{translate(dog.facts['Coming home'])}</time><h3>{translate('First day home')}</h3><p>{translate('We met Obi for the first time and brought her home that day.')}</p></li>
       </ol>
     </section>
 

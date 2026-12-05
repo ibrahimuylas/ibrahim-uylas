@@ -1269,7 +1269,7 @@
       "capturedAt": "2026-10-25",
       "facts": {
         "Born": "29 September 2026",
-        "Coming home": "Around 28 November 2026",
+        "Coming home": "28 November 2026",
         "Sex": "Female",
         "Parents": "Billie × Zane",
         "Eye colour": "Not confirmed"
@@ -1321,7 +1321,7 @@
       "concept": "/media/ai-obi-adult-2026-11-16.webp",
       "overview": [
         "Puppy 03 is Obi. Her identity and birth date, 29 September 2026, were confirmed by her family on 16 November 2026.",
-        "She is expected home around 28 November 2026; the arrival date is approximate.",
+        "We met Obi and brought her home on 28 November 2026.",
         "The latest photograph was shared as a seven-week portrait. Her eyes look dark with a muted blue-grey edge in this light; her final eye colour is not confirmed. No individual health results are recorded."
       ],
       "concepts": [
@@ -1626,8 +1626,8 @@
     "dogId": "puppy-03",
     "confirmedAt": "2026-11-16",
     "birthDate": "2026-09-29",
-    "expectedHomeDate": "2026-11-28",
-    "homeDateStatus": "approximate",
+    "homeDate": "2026-11-28",
+    "homeDateStatus": "confirmed",
     "sourceKind": "user-confirmed",
     "featuredPuppyIds": [
       "puppy-03",

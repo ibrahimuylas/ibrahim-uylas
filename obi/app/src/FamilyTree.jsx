@@ -23,7 +23,7 @@ function DogNode({ data }) {
   </div>;
 }
 function Junction(){return <div className="junction"><Handle type="target" position={Position.Top}/><Handle id="left" type="target" position={Position.Left}/><Handle id="right" type="target" position={Position.Right}/><Handle type="source" position={Position.Bottom}/></div>;}
-function CandidateGroup({data}){return <div className={`candidate-group ${data.candidate?'':'siblings-group'}`} aria-label={translate(data.candidate?'Obi, confirmed as Puppy 03. Coming home around 28 November 2026.':'Other siblings from the same litter')}><Handle type="target" position={Position.Top}/><div className="candidate-group-heading"><strong>{translate(data.title)}</strong></div>{data.candidate&&<span className="candidate-group-status">{translate("Coming home")}</span>}</div>;}
+function CandidateGroup({data}){return <div className={`candidate-group ${data.candidate?'':'siblings-group'}`} aria-label={translate(data.candidate?'Obi, confirmed as Puppy 03. Home since 28 November 2026.':'Other siblings from the same litter')}><Handle type="target" position={Position.Top}/><div className="candidate-group-heading"><strong>{translate(data.title)}</strong></div>{data.candidate&&<span className="candidate-group-status">{translate("At home")}</span>}</div>;}
 const nodeTypes={dog:DogNode,junction:Junction,candidates:CandidateGroup};
 function FamilyEdge(props){return <path className={`react-flow__edge-path family-connector ${props.data.active?'is-active':''}`} d={familyEdgePath(props)} pathLength="1" style={{...props.style,'--draw-delay':props.data.delay+'ms'}}/>;}
 const motionDuration=duration=>matchMedia('(prefers-reduced-motion: reduce)').matches?0:duration;

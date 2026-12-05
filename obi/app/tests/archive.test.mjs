@@ -53,7 +53,7 @@ test('Obi is the landing page and old puppy links keep reaching her record',()=>
  assert.equal(archiveView('puppies'),'obi');
  assert.equal(archiveView('family'),'family');
  assert.equal(archiveView('unknown'),'obi');
- assert.deepEqual(archiveViews,['obi','family','photos','sources']);
+ assert.deepEqual(archiveViews,['obi','care','family','photos','sources']);
 });
 test('hiding siblings retains every ancestor and reduces the tree without changing the source archive',()=>{
  const hidden=buildFamilyLayout(archive.dogs,{showSiblings:false});
@@ -182,8 +182,8 @@ test('shared litter connects only to the two group borders, above their cards',(
  assert.equal(obi.name,'Obi');
  assert.equal(obi.role,'Obi');
  assert.equal(obi.birthDate,'2026-09-29');
- assert.equal(archive.obi.expectedHomeDate,'2026-11-28');
- assert.equal(archive.obi.homeDateStatus,'approximate');
+ assert.equal(archive.obi.homeDate,'2026-11-28');
+ assert.equal(archive.obi.homeDateStatus,'confirmed');
  assert.equal(obi.facts['Eye colour'],'Not confirmed');
  assert.deepEqual(obi.tests,[]);
  assert.equal(archive.obi.featuredPuppyIds[0],obi.id);

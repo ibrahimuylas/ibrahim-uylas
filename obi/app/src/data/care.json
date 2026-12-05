@@ -1,0 +1,174 @@
+{
+  "currentFoodId": "current-food",
+  "currentPlanId": "little-paws",
+  "clinic": {
+    "name": "Ollie & Florrie Vets",
+    "address": "9 Station Square, Petts Wood, Orpington, BR5 1LY, UK",
+    "phone": "01689 477747",
+    "tel": "tel:+441689477747",
+    "website": "https://www.ollieandflorrievets.co.uk/contact-us",
+    "map": "https://www.google.com/maps/search/?api=1&query=Ollie+%26+Florrie+Vets%2C+9+Station+Square%2C+Petts+Wood%2C+BR5+1LY"
+  },
+  "events": [
+    {
+      "id": "first-visit",
+      "createdAt": "2026-12-05T13:39:41Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "visit",
+        "date": "2026-12-01",
+        "status": "completed",
+        "title": "First vet visit",
+        "clinic": "Ollie & Florrie Vets, Petts Wood",
+        "vet": "Dan Filippou-Drennen",
+        "benefits": []
+      }
+    },
+    {
+      "id": "first-vaccines",
+      "createdAt": "2026-12-05T13:39:41Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "vaccination",
+        "date": "2026-12-01",
+        "status": "completed",
+        "title": "First puppy vaccinations",
+        "visitId": "first-visit",
+        "vaccines": [
+          "Nobivac DHP",
+          "Nobivac Lepto 4"
+        ]
+      }
+    },
+    {
+      "id": "first-collection",
+      "createdAt": "2026-12-05T13:39:41Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "collection",
+        "date": "2026-12-01",
+        "status": "completed",
+        "title": "Tablet collected at the clinic",
+        "visitId": "first-visit",
+        "product": "MiPet Lotimil Plus",
+        "note": "Collected only. No tablet given that day."
+      }
+    },
+    {
+      "id": "little-paws",
+      "createdAt": "2026-12-05T13:39:41Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "membership",
+        "date": "2026-12-01",
+        "status": "completed",
+        "title": "Little Paws membership started",
+        "plan": "Ollie & Florrie Vets Wellness Club – Little Paws",
+        "weightBand": "Under 20 kg",
+        "effectiveFrom": "2026-12-01",
+        "monthlyGBP": 21.99,
+        "billing": "Direct Debit via VetSuccess on the 1st of each month.",
+        "firstDebit": "First debit planned on or shortly after 1 January 2027.",
+        "renewal": "2027-12-01",
+        "terms": [
+          "Give at least two weeks’ notice to opt out of renewal.",
+          "Early cancellation may incur the difference between the list price of services used and membership fees paid.",
+          "Age or weight changes may affect pricing."
+        ],
+        "included": [
+          "12 months of flea, tick and worm prevention",
+          "Annual booster and vet check, including kennel cough for dogs",
+          "One additional vet consultation",
+          "Four nurse appointments for services such as nail clipping and anal gland care"
+        ],
+        "discount": "10% off dental procedures and neutering.",
+        "note": "Preventive care plan. Insurance is separate. Puppy vaccination cover (including the 15 December visit) and tablet collection arrangements await clinic confirmation.",
+        "sources": [
+          "https://www.ollieandflorrievets.co.uk/wellness-club",
+          "https://www.ollieandflorrievets.co.uk/wellness-club-terms-and-conditions",
+          "https://www.ollieandflorrievets.co.uk/prices"
+        ]
+      }
+    },
+    {
+      "id": "first-tablet",
+      "createdAt": "2026-12-05T13:39:41Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "administration",
+        "date": "2026-12-05",
+        "status": "completed",
+        "title": "First parasite tablet at home",
+        "product": "MiPet Lotimil Plus",
+        "dose": "1 chewable tablet · 112.5 mg / 4.22 mg",
+        "weightBand": "Over 2.8 kg and up to 5.5 kg",
+        "nextDate": null,
+        "nextStrength": null
+      }
+    },
+    {
+      "id": "current-food",
+      "createdAt": "2026-12-05T13:39:41Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "food",
+        "date": "2026-12-05",
+        "status": "completed",
+        "title": "Current food recorded",
+        "product": "CSJ Little Champ! (Puppy)",
+        "intake": "Approximately 150–160 g/day (owner-reported intake).",
+        "started": null,
+        "meals": null,
+        "url": "https://www.csjk9.com/productcart/pc/viewPrd.asp?idproduct=22"
+      }
+    },
+    {
+      "id": "second-appointment",
+      "createdAt": "2026-12-05T13:39:41Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "visit",
+        "date": "2026-12-15",
+        "status": "planned",
+        "title": "Second puppy vaccination appointment",
+        "time": "08:30",
+        "clinic": "Ollie & Florrie Vets",
+        "vet": null,
+        "note": "Bring the vaccination card.",
+        "benefits": []
+      }
+    },
+    {
+      "id": "first-day-home",
+      "createdAt": "2026-12-05T15:55:38.332Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "homecoming",
+        "status": "completed",
+        "date": "2026-11-28",
+        "title": "Our first meeting and first day home"
+      }
+    },
+    {
+      "id": "december-weigh-in",
+      "createdAt": "2026-12-05T15:55:38.797Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "weighing",
+        "status": "completed",
+        "date": "2026-12-01",
+        "title": "Obi’s weigh-in",
+        "weightKg": 3.7
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-export const archiveViews = ['obi', 'family', 'photos', 'sources'];
+export const archiveViews = ['obi', 'care', 'family', 'photos', 'sources'];
 export function archiveView(value) {
   return value === 'puppies' ? 'obi' : archiveViews.includes(value) ? value : 'obi';
 }
