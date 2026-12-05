@@ -1,3 +1,4 @@
+import {ageInWeeks} from '../src/age.js';
 import {healthSummary} from '../src/health-summary.js';
 import {healthGroups,parentRole} from '../src/profile-records.js';
 import {buildFamilyLayout,familyEdgePath} from '../src/family-layout.js';
@@ -191,11 +192,17 @@ test('shared litter connects only to the two group borders, above their cards',(
  assert.equal(obi.birthDate,'2026-09-29');
  assert.equal(archive.obi.homeDate,'2026-11-28');
  assert.equal(archive.obi.homeDateStatus,'confirmed');
- assert.equal(obi.facts['Eye colour'],'Not confirmed');
+ assert.equal(obi.facts['Eye colour'],'Blue');
  assert.deepEqual(obi.tests,[]);
  assert.equal(archive.obi.featuredPuppyIds[0],obi.id);
  assert.equal(obi.photos[0].sourceFile,'DSC08080.JPG');
  const sevenWeeks=obi.photos.find(p=>p.reportedAgeWeeks===7);
  assert.deepEqual(obi.concepts[0].referencePhotoIds,[sevenWeeks.id]);
  for(const dog of archive.dogs)for(const text of dog.overview)assert.doesNotMatch(text,/not been selected yet/);
+});
+
+test('age counts completed weeks using the London date',()=>{
+ assert.equal(ageInWeeks(archive.obi.birthDate,new Date('2026-12-05T12:00:00Z')),9);
+ assert.equal(ageInWeeks('2026-09-29',new Date('2026-10-05T22:59:59Z')),0);
+ assert.equal(ageInWeeks('2026-09-29',new Date('2026-10-05T23:00:00Z')),1);
 });

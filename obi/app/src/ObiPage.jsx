@@ -1,3 +1,4 @@
+import { ageInWeeks } from './age';
 import { ArrowRight, ArrowSquareOut, CalendarBlank } from '@phosphor-icons/react';
 import { translate } from './i18n';
 import { Gallery, PhotoCredit, formatDate } from './Gallery';
@@ -7,18 +8,20 @@ import { parentRole } from './profile-records';
 import { galleryItems } from './gallery-items';
 
 export function ObiPage({dog, dogs, record, index, change, openPhoto, openProfile, openSource, onFamily}) {
+  const weeks = ageInWeeks(record.birthDate);
   const breeder = record.breederNotes;
   return <section className="obi-page">
     <div className="obi-hero">
       <div className="obi-introduction">
         <span className="eyebrow">{translate('HER LITTLE WORLD')}</span>
-        <h1>{translate('Meet Obi')}<span aria-hidden="true">.</span></h1>
-        <p className="obi-lead">{translate('Our girl. A little merle, a whole new chapter.')}</p>
+        <h1>{translate('Hi, I’m Obi')}<span aria-hidden="true">.</span></h1>
+        <p className="obi-lead">{translate('A new story together.')}</p>
         <dl className="obi-key-dates">
           <div><CalendarBlank size={29} aria-hidden="true"/><div><dt>{translate('BORN')}</dt><dd>{translate(dog.facts.Born)}</dd></div></div>
           <div><CalendarBlank size={29} aria-hidden="true"/><div><dt>{translate('COMING HOME')}</dt><dd>{translate(dog.facts['Coming home'])}</dd></div></div>
         </dl>
         <dl className="obi-facts">
+          <div><dt>{translate('Age')}</dt><dd>{translate(weeks === 1 ? '1 week old' : `${weeks} weeks old`)}</dd></div>
           {Object.entries(dog.facts).filter(([key])=>key!=='Born'&&key!=='Coming home').map(([key,value])=><div key={key}><dt>{translate(key)}</dt><dd>{translate(value)}</dd></div>)}
           <div><dt>{translate('Breed')}</dt><dd>Miniature American Shepherd</dd></div>
           <div><dt>{translate('Breeder')}</dt><dd><a href="https://www.basileas-minis.com/" target="_blank" rel="noreferrer">Basileas Minis <ArrowSquareOut size={13}/></a></dd></div>
