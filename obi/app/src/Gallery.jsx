@@ -35,6 +35,6 @@ export function Gallery({ dog, index = 0, change, onOpen, compact = false, selec
 
 export function PhotoCredit({ photo }) {
   if (photo.kind === 'ai-concept') return <div className="photo-credit ai-credit"><strong>{translate(photo.label)}</strong><span>{translate("Imagined adult appearance · not a photograph or a prediction.")}</span><a href={photo.original} target="_blank" rel="noreferrer">{translate("Open AI concept ")}<ArrowSquareOut size={14}/></a></div>;
-  return <div className="photo-credit"><span>{translate(photoArchiveLabel(photo))}{translate(formatDate(photo.capturedAt))}</span>{photo.sourceImageUrl&&<a href={photo.sourceImageUrl} target="_blank" rel="noreferrer">{translate("Original source ")}<ArrowSquareOut size={14}/></a>}<a href={photo.original} target="_blank" rel="noreferrer">{translate("Saved original ")}<ArrowSquareOut size={14}/></a></div>;
+  return <div className="photo-credit"><span>{translate(photoArchiveLabel(photo))}{translate(formatDate(photo.capturedAt))}</span>{photo.sourceImageUrl&&<a href={photo.sourceImageUrl} target="_blank" rel="noreferrer">{translate("Original source ")}<ArrowSquareOut size={14}/></a>}<a href={photo.original || photo.src} target="_blank" rel="noreferrer">{translate(photo.original ? "Saved original " : "Open photograph")}<ArrowSquareOut size={14}/></a></div>;
 }
 export function formatDate(value) { return new Intl.DateTimeFormat(locale==='tr'?'tr-TR':'en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z')); }

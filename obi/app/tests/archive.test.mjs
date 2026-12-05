@@ -89,14 +89,21 @@ test('every profile, health result and real photograph retains honest source pro
     assert.equal(p.captureDate,null);
     assert.equal(p.dateBasis,'archive-receipt-date');
     assert.doesNotMatch(photoArchiveLabel(p),/Basileas/);
-    const original=fs.readFileSync(path.join(root,'public',p.original));
-    assert.equal(createHash('sha256').update(original).digest('hex'),p.sha256);
+    const originalFile=p.archivedOriginal ? path.resolve(root,p.archivedOriginal) : path.join(root,'public',p.original);
+    if(p.archivedOriginal){
+     const display=fs.readFileSync(path.join(root,'public',p.src));
+     assert.equal(createHash('sha256').update(display).digest('hex'),p.displaySha256);
+    }
+    // New full-resolution originals are kept in the local archive only.
+    if(!p.archivedOriginal || fs.existsSync(originalFile)){
+     assert.equal(createHash('sha256').update(fs.readFileSync(originalFile)).digest('hex'),p.sha256);
+    }
    } else {
     assert.match(p.sourceImageUrl,/^https:\/\//);
     assert.match(photoArchiveLabel(p),/Basileas Minis/);
    }
    assert.ok(fs.existsSync(path.join(root,'public',p.src)));
-   assert.ok(fs.existsSync(path.join(root,'public',p.original)));
+   if (!p.archivedOriginal) assert.ok(fs.existsSync(path.join(root,'public',p.original)));
   }
  }
 });
@@ -126,7 +133,7 @@ test('each featured puppy retains real photo history followed by one current AI 
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'public/archive/puppies-2026-10-31-manifest.json')));
  for(const dog of archive.dogs.filter(d=>archive.obi.featuredPuppyIds.includes(d.id))){
   const items=galleryItems(dog);
-  assert.equal(items.length,dog.id===archive.obi.dogId?4:3);
+  assert.equal(items.length,dog.id===archive.obi.dogId?12:3);
   assert.equal(items[0].sourceKind,'user-upload');
   const october=dog.photos.find(p=>p.capturedAt==='2026-10-31');
   assert.equal(october.sourceFile,confirmed[dog.id].file);
@@ -187,7 +194,8 @@ test('shared litter connects only to the two group borders, above their cards',(
  assert.equal(obi.facts['Eye colour'],'Not confirmed');
  assert.deepEqual(obi.tests,[]);
  assert.equal(archive.obi.featuredPuppyIds[0],obi.id);
- assert.equal(obi.photos[0].reportedAgeWeeks,7);
- assert.deepEqual(obi.concepts[0].referencePhotoIds,[obi.photos[0].id]);
+ assert.equal(obi.photos[0].sourceFile,'DSC08080.JPG');
+ const sevenWeeks=obi.photos.find(p=>p.reportedAgeWeeks===7);
+ assert.deepEqual(obi.concepts[0].referencePhotoIds,[sevenWeeks.id]);
  for(const dog of archive.dogs)for(const text of dog.overview)assert.doesNotMatch(text,/not been selected yet/);
 });
