@@ -114,18 +114,34 @@
     {
       "id": "current-food",
       "createdAt": "2026-12-05T13:39:41Z",
-      "updatedAt": null,
-      "history": [],
+      "updatedAt": "2026-12-05T16:23:25.828Z",
+      "history": [
+        {
+          "at": "2026-12-05T13:39:41Z",
+          "value": {
+            "kind": "food",
+            "date": "2026-12-05",
+            "status": "completed",
+            "title": "Current food recorded",
+            "product": "CSJ Little Champ! (Puppy)",
+            "intake": "Approximately 150–160 g/day (owner-reported intake).",
+            "started": null,
+            "meals": null,
+            "url": "https://www.csjk9.com/productcart/pc/viewPrd.asp?idproduct=22"
+          }
+        }
+      ],
       "value": {
         "kind": "food",
         "date": "2026-12-05",
         "status": "completed",
         "title": "Current food recorded",
         "product": "CSJ Little Champ! (Puppy)",
-        "intake": "Approximately 150–160 g/day (owner-reported intake).",
+        "intake": "50–60 g per meal (owner-reported).",
         "started": null,
-        "meals": null,
-        "url": "https://www.csjk9.com/productcart/pc/viewPrd.asp?idproduct=22"
+        "meals": 3,
+        "url": "https://www.csjk9.com/productcart/pc/viewPrd.asp?idproduct=22",
+        "mealTimes": "06:00 · 12:00 · 18:00"
       }
     },
     {

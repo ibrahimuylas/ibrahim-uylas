@@ -45,6 +45,9 @@ test('food and plan revisions retain the previous intake, price and effective pe
   const newPlan = saveCareRecord(care, plan.id, {...plan.value, effectiveFrom:'2027-12-01', monthlyGBP:25});
   assert.equal(newPlan.history[0].value.monthlyGBP, 21.99);
   assert.equal(newPlan.history[0].value.effectiveFrom, '2026-12-01');
+  assert.equal(newFood.history.at(-1).value.intake, '50–60 g per meal (owner-reported).');
+  assert.equal(food.value.meals,3);
+  assert.equal(food.value.mealTimes,'06:00 · 12:00 · 18:00');
   assert.equal(newFood.history[0].value.intake, 'Approximately 150–160 g/day (owner-reported intake).');
 });
 
@@ -70,7 +73,7 @@ test('repository editor adds a new current food period and persists its correcti
   for (const file of ['package.json','src/care.js','src/data/care.json','scripts/care-record.mjs']) {
     copyFileSync(new URL('../' + file, import.meta.url), join(root,file));
   }
-  const value = {...care.events.find(r => r.id === care.currentFoodId).value, date:'2027-01-10', product:'New food'};
+  const value = {...care.events.find(r => r.id === care.currentFoodId).value, date:'2027-01-10', product:'New food', meals:null};
   const save = (...options) => {
     writeFileSync(join(root,'input.json'),JSON.stringify(value));
     execFileSync(process.execPath,['scripts/care-record.mjs','next-food','input.json',...options],{cwd:root});

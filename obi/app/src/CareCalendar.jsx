@@ -14,7 +14,7 @@ const recordById = new Map(data.events.map(record => [record.id, record]));
 const fieldLabels = {
   weightKg:'Weight', clinic:'Clinic', vet:'Veterinarian', vaccines:'Vaccines given', product:'Product', dose:'Amount given',
   weightBand:'Weight range', nextDate:'Next administration', nextStrength:'Next tablet strength', note:'Note',
-  intake:'Daily intake', started:'Food start date', meals:'Meals per day', effectiveFrom:'Period starts',
+  intake:'Food intake', mealTimes:'Meal times', started:'Food start date', meals:'Meals per day', effectiveFrom:'Period starts',
   renewal:'Automatic renewal', billing:'Payment schedule', firstDebit:'First payment', terms:'Plan terms',
   included:'Included services', discount:'Discount', benefits:'Benefits used', plan:'Plan', monthlyGBP:'Fee',
   url:'Product page', sources:'Plan sources', visitId:'Related visit',
@@ -139,7 +139,7 @@ export function CareCalendar() {
     <p><Clock aria-hidden="true"/> {t('London time')}</p></div>
     <div className="care-layout"><Calendar/><aside>
       <Card title="Current Food" Icon={ForkKnife}><h3>{food.value.product}</h3><p>{t(food.value.intake)}</p>
-        <p>{t('Recorded on')} {formatDate(food.value.date)}</p><Fields value={food.value} names={['started','meals','url']}/><History record={food}/></Card>
+        <p>{t('Recorded on')} {formatDate(food.value.date)}</p><Fields value={food.value} names={['meals','mealTimes','started','url']}/><History record={food}/></Card>
       <Card title="Vet Clinic" Icon={FirstAidKit}><h3>{clinic.name}</h3><p>{clinic.address}</p><a href={clinic.tel}>{clinic.phone}</a>
         <div className="care-links"><a href={clinic.website}>{t('Clinic website')}</a><a href={clinic.map}>{t('Map')}</a></div></Card>
       <Card title="Current Wellness Plan" Icon={PawPrint}><h3>{plan.value.plan}</h3><p>{t(plan.value.weightBand)}</p>
