@@ -1,36 +1,57 @@
 import { ageInWeeks } from './age';
-import { ArrowRight, ArrowSquareOut, CalendarBlank } from '@phosphor-icons/react';
-import { translate } from './i18n';
+import { ArrowRight, ArrowSquareOut, CalendarBlank, Heart, House, PawPrint, Scales } from '@phosphor-icons/react';
+import { weightMeasurements } from './care';
+import care from './data/care.json';
+import { translate, locale } from './i18n';
 import { Gallery, PhotoCredit, formatDate } from './Gallery';
 import { thumbnailSource } from './image-sources';
 import { parentPortraitStyle } from './parent-portraits';
 import { parentRole } from './profile-records';
-import { galleryItems } from './gallery-items';
+import { galleryItems, mediaDescription } from './gallery-items';
 
 export function ObiPage({dog, dogs, record, index, change, openPhoto, openProfile, openSource, onFamily}) {
   const weeks = ageInWeeks(record.birthDate);
+  const latest = weightMeasurements(care).at(-1);
+  const weight = latest && new Intl.NumberFormat(locale, {style:'unit', unit:'kilogram'}).format(latest.weightKg);
+  const age = translate(weeks === 1 ? '1 week old' : `${weeks} weeks old`);
   const breeder = record.breederNotes;
+  const snapshotIndex = index === 2 ? 1 : 2;
+  const snapshot = dog.photos[snapshotIndex];
   return <section className="obi-page">
     <div className="obi-hero">
-      <div className="obi-introduction">
-        <span className="eyebrow">{translate('HER LITTLE WORLD')}</span>
-        <h1>{translate('Hi, I’m Obi')}<span aria-hidden="true">.</span></h1>
-        <p className="obi-lead">{translate('A new story together.')}</p>
-        <dl className="obi-key-dates">
-          <div><CalendarBlank size={29} aria-hidden="true"/><div><dt>{translate('BORN')}</dt><dd>{translate(dog.facts.Born)}</dd></div></div>
-          <div><CalendarBlank size={29} aria-hidden="true"/><div><dt>{translate('COMING HOME')}</dt><dd>{translate(dog.facts['Coming home'])}</dd></div></div>
-        </dl>
-        <dl className="obi-facts">
-          <div><dt>{translate('Age')}</dt><dd>{translate(weeks === 1 ? '1 week old' : `${weeks} weeks old`)}</dd></div>
-          {Object.entries(dog.facts).filter(([key])=>key!=='Born'&&key!=='Coming home').map(([key,value])=><div key={key}><dt>{translate(key)}</dt><dd>{translate(value)}</dd></div>)}
-          <div><dt>{translate('Breed')}</dt><dd>Miniature American Shepherd</dd></div>
-          <div><dt>{translate('Breeder')}</dt><dd><a href="https://www.basileas-minis.com/" target="_blank" rel="noreferrer">Basileas Minis <ArrowSquareOut size={13}/></a></dd></div>
-        </dl>
-        <button className="text-link" onClick={onFamily}>{translate('Explore her family tree')} <ArrowRight size={17}/></button>
-      </div>
       <div className="obi-portrait">
-        <Gallery dog={dog} index={index} change={change} onOpen={()=>openPhoto(dog.id)} thumbs/>
+        <Gallery dog={dog} index={index} change={change} onOpen={()=>openPhoto(dog.id)}/>
+        {snapshot && <button className="obi-snapshot"
+          aria-label={translate(`Show ${mediaDescription(dog, snapshot, snapshotIndex)}`)}
+          onClick={event=>{
+            event.currentTarget.focus({preventScroll:true});
+            change(dog.id, snapshotIndex);
+            openPhoto(dog.id);
+          }}>
+          <img src={thumbnailSource(snapshot.src)} alt=""/>
+        </button>}
+        <Heart className="obi-heart" weight="duotone" aria-hidden="true"/>
       </div>
+      <div className="obi-introduction">
+        <div className="obi-greeting">
+          <span className="obi-breed"><PawPrint weight="fill" size={18} aria-hidden="true"/>Miniature American Shepherd</span>
+          <h1>{translate('Hi, I’m Obi')}<span aria-hidden="true">.</span></h1>
+          <p>{translate('A new story together.')}</p>
+        </div>
+        <dl className="obi-stats">
+          <div><dt className="sr-only">{translate('Age')}</dt><dd><CalendarBlank size={21} aria-hidden="true"/>{age}</dd></div>
+          {weight && <div><dt className="sr-only">{translate('Weight')}</dt><dd><Scales size={21} aria-hidden="true"/>{weight}</dd></div>}
+        </dl>
+        <dl className="obi-key-dates">
+          <div><Heart aria-hidden="true"/><div><dt>{translate('BORN')}</dt><dd>{translate(dog.facts.Born)}</dd></div></div>
+          <div><House aria-hidden="true"/><div><dt>{translate('COMING HOME')}</dt><dd>{translate(dog.facts['Coming home'])}</dd></div></div>
+        </dl>
+        <button className="obi-tree-link" onClick={onFamily}>{translate('Explore her family tree')} <ArrowRight size={21} aria-hidden="true"/></button>
+      </div>
+      <dl className="obi-facts">
+        {['Sex','Eye colour','Parents'].map(key=><div key={key}><dt>{translate(key)}</dt><dd>{translate(dog.facts[key])}</dd></div>)}
+        <div><dt>{translate('Breeder')}</dt><dd><a href="https://www.basileas-minis.com/" target="_blank" rel="noreferrer">Basileas Minis <ArrowSquareOut size={14} aria-hidden="true"/></a></dd></div>
+      </dl>
     </div>
 
     <section className="obi-chapter obi-story">
