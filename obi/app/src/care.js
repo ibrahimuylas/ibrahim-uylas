@@ -9,3 +9,10 @@ export function eventsForDay(data, date) {
     .map(record => ({...record.value, id: record.id}))
     .sort((a,b) => (a.time || '').localeCompare(b.time || ''));
 }
+
+export function weightMeasurements(data) {
+  return data.events.map(record => record.value)
+    .filter(event => event.kind === 'weighing' && event.status === 'completed' &&
+      Number.isFinite(event.weightKg) && event.weightKg > 0)
+    .sort((a,b) => a.date.localeCompare(b.date));
+}

@@ -1,5 +1,5 @@
 {
-  "currentFoodId": "current-food",
+  "currentFoodId": "food-december-update",
   "currentPlanId": "little-paws",
   "clinic": {
     "name": "Ollie & Florrie Vets",
@@ -147,18 +147,31 @@
     {
       "id": "second-appointment",
       "createdAt": "2026-12-05T13:39:41Z",
-      "updatedAt": null,
-      "history": [],
+      "updatedAt": "2026-12-15T09:54:39.727Z",
+      "history": [
+        {
+          "at": "2026-12-05T13:39:41Z",
+          "value": {
+            "kind": "visit",
+            "date": "2026-12-15",
+            "status": "planned",
+            "title": "Second puppy vaccination appointment",
+            "time": "08:30",
+            "clinic": "Ollie & Florrie Vets",
+            "vet": null,
+            "note": "Bring the vaccination card.",
+            "benefits": []
+          }
+        }
+      ],
       "value": {
-        "kind": "visit",
         "date": "2026-12-15",
-        "status": "planned",
-        "title": "Second puppy vaccination appointment",
-        "time": "08:30",
+        "status": "completed",
+        "kind": "visit",
+        "title": "Second puppy vaccination visit",
         "clinic": "Ollie & Florrie Vets",
-        "vet": null,
-        "note": "Bring the vaccination card.",
-        "benefits": []
+        "benefits": [],
+        "note": "Source: clinic visit summary and receipt."
       }
     },
     {
@@ -185,6 +198,92 @@
         "title": "Obi’s weigh-in",
         "weightKg": 3.7
       }
+    },
+    {
+      "id": "second-visit-vaccine",
+      "createdAt": "2026-12-15T09:54:39.866Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "date": "2026-12-15",
+        "status": "completed",
+        "kind": "vaccination",
+        "title": "DHP vaccination",
+        "visitId": "second-appointment",
+        "vaccines": [
+          "Nobivac DHP"
+        ],
+        "note": "Distemper, adenovirus and parvovirus."
+      }
+    },
+    {
+      "id": "second-visit-weight",
+      "createdAt": "2026-12-15T09:54:39.936Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "date": "2026-12-15",
+        "status": "completed",
+        "kind": "weighing",
+        "title": "Obi’s weigh-in",
+        "visitId": "second-appointment",
+        "weightKg": 4.6
+      }
+    },
+    {
+      "id": "food-december-update",
+      "createdAt": "2026-12-15T10:05:59.289Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "food",
+        "date": "2026-12-15",
+        "status": "completed",
+        "title": "Current food recorded",
+        "product": "CSJ Little Champ! (Puppy)",
+        "intake": "Portions follow the CSJ feeding chart for the puppy’s age in months and estimated adult weight.",
+        "started": null,
+        "meals": 3,
+        "url": "https://www.csjk9.com/productcart/pc/viewPrd.asp?idproduct=22",
+        "mealTimes": "06:00 · 12:00 · 18:00",
+        "feedingSince": "Since puppyhood"
+      }
+    },
+    {
+      "id": "third-puppy-appointment",
+      "createdAt": "2026-12-15T10:05:59.334Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "visit",
+        "date": "2026-12-22",
+        "time": "08:45",
+        "status": "planned",
+        "title": "Third puppy vaccination appointment",
+        "clinic": "Ollie & Florrie Vets",
+        "appointmentLabel": "L4+KC",
+        "note": "Vaccine contents and the Lepto 4 interval will be confirmed with the clinic."
+      }
+    }
+  ],
+  "groomers": [
+    {
+      "name": "Pet-a-Porter Grooming",
+      "area": "Orpington",
+      "url": "https://www.petaporter-grooming.co.uk/price-list/",
+      "note": "Puppy introduction, with a bath if comfortable. Confirm in advance."
+    },
+    {
+      "name": "V.I.Poochies The Cottage",
+      "area": "Green Street Green",
+      "url": "https://www.vipoochies.co.uk/",
+      "note": "Bath Only and Puppy Intro options."
+    },
+    {
+      "name": "Trimdogs",
+      "area": "Petts Wood",
+      "url": "https://www.trimdogsgroomingsalon.co.uk/dog-grooming-orpington-kent",
+      "note": "Ask about puppy baths and requirements before booking."
     }
   ]
 }

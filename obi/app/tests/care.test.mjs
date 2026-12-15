@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import care from '../src/data/care.json' with {type:'json'};
-import {eventsForDay} from '../src/care.js';
+import {eventsForDay, weightMeasurements} from '../src/care.js';
 
 test('December visit, grouped vaccines, collection and membership remain distinct', () => {
   const events = eventsForDay(care, '2026-12-01');
@@ -11,7 +11,12 @@ test('December visit, grouped vaccines, collection and membership remain distinc
   assert.deepEqual(events.find(e => e.kind === 'vaccination').vaccines, ['Nobivac DHP','Nobivac Lepto 4']);
   assert.ok(events.every(e => e.status === 'completed'));
   assert.equal(eventsForDay(care, '2026-12-05').find(e => e.kind === 'administration').nextStrength, null);
-  assert.equal(eventsForDay(care, '2026-12-15')[0].status, 'planned');
+  const followup = eventsForDay(care, '2026-12-15');
+  assert.deepEqual(followup.map(e => e.kind).sort(), ['food','vaccination','visit','weighing']);
+  assert.ok(followup.every(e => e.status === 'completed'));
+  assert.deepEqual(followup.find(e => e.kind === 'vaccination').vaccines, ['Nobivac DHP']);
+  assert.ok(followup.filter(e => ['vaccination','weighing'].includes(e.kind)).every(e => e.visitId === 'second-appointment'));
+  assert.deepEqual(weightMeasurements(care).filter(e => ['2026-12-01','2026-12-15'].includes(e.date)).map(e => [e.date,e.weightKg]), [['2026-12-01',3.7],['2026-12-15',4.6]]);
   assert.deepEqual(eventsForDay(care, '2027-01-01'), []);
 });
 
@@ -30,7 +35,7 @@ test('a correction preserves the previous value and creation time; identical sav
 });
 
 test('only a completed visit can consume a recorded plan service', () => {
-  const visit = care.events.find(r => r.id === 'second-appointment').value;
+  const visit = care.events.find(r => r.id === 'second-appointment').history[0].value;
   const benefits = [{planId:'little-paws', service:'One additional vet consultation'}];
   assert.throws(() => saveCareRecord(care, 'second-appointment', {...visit, benefits}));
   const completed = saveCareRecord(care, 'second-appointment', {...visit, status:'completed', benefits});
@@ -45,10 +50,16 @@ test('food and plan revisions retain the previous intake, price and effective pe
   const newPlan = saveCareRecord(care, plan.id, {...plan.value, effectiveFrom:'2027-12-01', monthlyGBP:25});
   assert.equal(newPlan.history[0].value.monthlyGBP, 21.99);
   assert.equal(newPlan.history[0].value.effectiveFrom, '2026-12-01');
-  assert.equal(newFood.history.at(-1).value.intake, '50–60 g per meal (owner-reported).');
+  assert.equal(newFood.history.at(-1).value.intake, food.value.intake);
   assert.equal(food.value.meals,3);
   assert.equal(food.value.mealTimes,'06:00 · 12:00 · 18:00');
-  assert.equal(newFood.history[0].value.intake, 'Approximately 150–160 g/day (owner-reported intake).');
+  const oldFood = care.events.find(r => r.id === 'current-food');
+  assert.equal(oldFood.value.date,'2026-12-05');
+  assert.equal(oldFood.value.intake,'50–60 g per meal (owner-reported).');
+  assert.equal(food.value.started,null);
+  assert.equal(food.value.feedingSince,'Since puppyhood');
+  assert.doesNotMatch(food.value.intake,/\d/);
+  assert.equal(oldFood.history[0].value.intake, 'Approximately 150–160 g/day (owner-reported intake).');
 });
 
 test('new IDs create independent events, cancellation preserves the former status', () => {
@@ -86,4 +97,14 @@ test('repository editor adds a new current food period and persists its correcti
   const corrected = save();
   assert.equal(corrected.events.at(-1).history[0].value.meals,null);
   assert.equal(corrected.events.at(-1).value.meals,3);
+});
+
+test('third visit is a single planned appointment and groomers are unbooked options', () => {
+  const visits = eventsForDay(care,'2026-12-22');
+  assert.equal(visits.length,1);
+  assert.deepEqual([visits[0].kind, visits[0].status, visits[0].time, visits[0].appointmentLabel],
+    ['visit','planned','08:45','L4+KC']);
+  assert.equal(visits[0].vaccines,undefined);
+  assert.equal(new Set(care.groomers.map(g => g.url)).size,3);
+  for (const g of care.groomers) assert.ok(care.events.every(r => !JSON.stringify(r.value).includes(g.name)));
 });

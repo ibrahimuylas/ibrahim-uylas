@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {CaretLeft, CaretRight, Check, Clock, X, ForkKnife, FirstAidKit, PawPrint} from '@phosphor-icons/react';
 import data from './data/care.json';
-import {categories, statuses, eventsForDay} from './care';
+import {categories, statuses, eventsForDay, weightMeasurements} from './care';
 import {translate as t, locale} from './i18n';
 import {useMobile} from './use-mobile';
 import './care.css';
@@ -12,7 +12,7 @@ const today = new Intl.DateTimeFormat('sv-SE', {timeZone:zone}).format(new Date(
 const money = new Intl.NumberFormat(language, {style:'currency', currency:'GBP'});
 const recordById = new Map(data.events.map(record => [record.id, record]));
 const fieldLabels = {
-  weightKg:'Weight', clinic:'Clinic', vet:'Veterinarian', vaccines:'Vaccines given', product:'Product', dose:'Amount given',
+  appointmentLabel:'Appointment label', feedingSince:'Owner-reported', weightKg:'Weight', clinic:'Clinic', vet:'Veterinarian', vaccines:'Vaccines given', product:'Product', dose:'Amount given',
   weightBand:'Weight range', nextDate:'Next administration', nextStrength:'Next tablet strength', note:'Note',
   intake:'Food intake', mealTimes:'Meal times', started:'Food start date', meals:'Meals per day', effectiveFrom:'Period starts',
   renewal:'Automatic renewal', billing:'Payment schedule', firstDebit:'First payment', terms:'Plan terms',
@@ -87,17 +87,20 @@ function DayRecords({date, events}) {
     const key = event.kind === 'vaccination' && event.visitId ? 'vaccines:' + event.visitId : event.id;
     groups.set(key, [...(groups.get(key) || []), event]);
   }
-  const records = events.map(event => recordById.get(event.id));
-  const sharedStamp = records.length > 0 && records.every(record =>
-    !record.updatedAt && !record.history.length && record.createdAt === records[0].createdAt);
+  // Show a shared timestamp once, after the last adjacent entry in the batch.
+  const ordered = Array.from(groups.values()).flat();
+  const shared = new Set(ordered.filter((event, index) => {
+    const current = recordById.get(event.id);
+    const next = recordById.get(ordered[index + 1]?.id);
+    return !current.updatedAt && !current.history.length && current.createdAt === next?.createdAt;
+  }));
   return <section className="care-day"><h3 className="care-date">
     <time dateTime={date} aria-label={formatDate(date,{dateStyle:'full'})}>
       <b>{date.slice(-2)}</b><span>{formatDate(date,{month:'long'})}</span><small>{formatDate(date,{weekday:'long'})}</small>
     </time></h3>
     <div className="care-entries">{!events.length && <p>{t('No care records for this day.')}</p>}
       {Array.from(groups, ([key, entries]) => <article key={key}>
-        {entries.map(event => <EventRow key={event.id} event={event} sharedStamp={sharedStamp}/>)}</article>)}
-      {sharedStamp && <History record={records[0]}/>}
+        {entries.map(event => <EventRow key={event.id} event={event} sharedStamp={shared.has(event)}/>)}</article>)}
     </div></section>;
 }
 
@@ -132,19 +135,62 @@ function Calendar() {
 function Card({title, Icon, children}) {
   return <section className="care-card"><h2><Icon size={22} aria-hidden="true"/>{t(title)}</h2>{children}</section>;
 }
+function WeightHistory() {
+  const [active, setActive] = useState(null);
+  const readings = weightMeasurements(data);
+  if (!readings.length) return <p>{t('No recorded weights yet.')}</p>;
+  const dates = readings.map(r => Date.parse(r.date));
+  const span = dates.at(-1) - dates[0];
+  const weights = readings.map(r => r.weightKg);
+  const maximum = Math.max(...weights);
+  const range = Math.max(maximum - Math.min(...weights), 1);
+  const weightLabel = new Intl.NumberFormat(language, {style:'unit', unit:'kilogram'});
+  const points = readings.map((reading, i) => ({
+    x: span ? (dates[i] - dates[0]) / span * 100 : 50,
+    y: 15 + (maximum - reading.weightKg) / range * 48,
+    date: formatDate(reading.date),
+    weight: weightLabel.format(reading.weightKg),
+  }));
+  return <figure className="care-weight-chart">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={points.map(p => p.x + ',' + p.y).join(' ')}
+        fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
+    </svg>
+    {points.map((point,i) => (
+      <button key={i} className="care-reading" aria-label={point.date + ', ' + point.weight}
+        style={{left:point.x + '%', top:point.y + '%'}}
+        data-side={point.x < 33 ? 'left' : point.x > 67 ? 'right' : 'middle'}
+        onPointerEnter={e => {if (e.pointerType === 'mouse') setActive(i);}}
+        onPointerLeave={e => {if (e.pointerType === 'mouse') setActive(null);}}
+        onFocus={() => setActive(i)} onBlur={() => setActive(null)}
+        onClick={() => setActive(i)}
+        onKeyDown={e => {if (e.key === 'Escape') setActive(null);}}>
+        {(i === 0 || i === points.length - 1) && <strong>{point.weight}</strong>}
+        {active === i && <time dateTime={readings[i].date}>{point.date}</time>}
+      </button>
+    ))}
+  </figure>;
+}
 export function CareCalendar() {
   const food = recordById.get(data.currentFoodId), plan = recordById.get(data.currentPlanId), clinic = data.clinic;
   return <section className="collection-page care-page"><div className="page-heading">
     <h1>{t('Obi’s Care Calendar')}</h1>
     <p><Clock aria-hidden="true"/> {t('London time')}</p></div>
     <div className="care-layout"><Calendar/><aside>
+      <Card title="Weight history" Icon={PawPrint}><WeightHistory/></Card>
       <Card title="Current Food" Icon={ForkKnife}><h3>{food.value.product}</h3><p>{t(food.value.intake)}</p>
-        <p>{t('Recorded on')} {formatDate(food.value.date)}</p><Fields value={food.value} names={['meals','mealTimes','started','url']}/><History record={food}/></Card>
+        <p>{t('Recorded on')} {formatDate(food.value.date)}</p><Fields value={food.value} names={['feedingSince','meals','mealTimes','started']}/>
+        {food.value.url && <a href={food.value.url}>{t(food.value.feedingSince ? 'Manufacturer’s feeding chart' : 'Product page')}</a>}
+        <History record={food}/></Card>
       <Card title="Vet Clinic" Icon={FirstAidKit}><h3>{clinic.name}</h3><p>{clinic.address}</p><a href={clinic.tel}>{clinic.phone}</a>
         <div className="care-links"><a href={clinic.website}>{t('Clinic website')}</a><a href={clinic.map}>{t('Map')}</a></div></Card>
       <Card title="Current Wellness Plan" Icon={PawPrint}><h3>{plan.value.plan}</h3><p>{t(plan.value.weightBand)}</p>
         <Fields value={plan.value} names={['effectiveFrom','monthlyGBP','firstDebit']}/>
         <details><summary>{t('Coverage and terms')}</summary><Fields value={plan.value} names={['billing','renewal','included','discount','terms','note','sources']}/></details>
         <History record={plan}/></Card>
+      <Card title="Potential groomers" Icon={PawPrint}><p>{t('No booking made.')}</p>
+        <ul className="care-groomers">{data.groomers.map(groomer => <li key={groomer.url}>
+          <a href={groomer.url}>{groomer.name}</a> · {groomer.area}<p>{t(groomer.note)}</p>
+        </li>)}</ul></Card>
     </aside></div></section>;
 }
