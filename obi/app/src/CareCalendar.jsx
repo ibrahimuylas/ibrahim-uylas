@@ -183,7 +183,8 @@ export function CareCalendar() {
         {food.value.url && <a href={food.value.url}>{t(food.value.feedingSince ? 'Manufacturer’s feeding chart' : 'Product page')}</a>}
         <History record={food}/></Card>
       <Card title="Vet Clinic" Icon={FirstAidKit}><h3>{clinic.name}</h3><p>{clinic.address}</p><a href={clinic.tel}>{clinic.phone}</a>
-        <div className="care-links"><a href={clinic.website}>{t('Clinic website')}</a><a href={clinic.map}>{t('Map')}</a></div></Card>
+        <div className="care-links"><a href={clinic.website}>{t('Clinic website')}</a><a href={clinic.map}>{t('Map')}</a></div>
+        <p>{t('Microchip database')}: <a href="https://owners.pettrac.co.uk/">UK PETtrac</a></p></Card>
       <Card title="Current Wellness Plan" Icon={PawPrint}><h3>{plan.value.plan}</h3><p>{t(plan.value.weightBand)}</p>
         <Fields value={plan.value} names={['effectiveFrom','monthlyGBP','firstDebit']}/>
         <details><summary>{t('Coverage and terms')}</summary><Fields value={plan.value} names={['billing','renewal','included','discount','terms','note','sources']}/></details>
