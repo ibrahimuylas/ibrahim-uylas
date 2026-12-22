@@ -1,6 +1,6 @@
 export const categories = {
   visit: 'Vet', vaccination: 'Vaccination', collection: 'Parasite', administration: 'Parasite',
-  membership: 'Membership', food: 'Food', weighing: 'Weight', homecoming: 'Homecoming',
+  membership: 'Membership', food: 'Food', weighing: 'Weight', homecoming: 'Homecoming', walk: 'Walk',
 };
 export const statuses = {completed: 'Completed', planned: 'Planned', cancelled: 'Cancelled'};
 

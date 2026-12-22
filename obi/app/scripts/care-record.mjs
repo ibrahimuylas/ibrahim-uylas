@@ -38,7 +38,8 @@ export function saveCareRecord(data, id, value, now = new Date().toISOString()) 
     if (!['vaccines','included','terms','sources','benefits'].includes(name) && entry != null &&
         !['string','number'].includes(typeof entry)) throw Error('Expected text or a number for ' + name);
   }
-  if (value.kind === 'weighing' && !(Number.isFinite(value.weightKg) && value.weightKg > 0)) throw Error('Enter the measured weight in kilograms.');
+  if (value.kind === 'weighing' && (value.status === 'completed' || value.weightKg != null) &&
+      !(Number.isFinite(value.weightKg) && value.weightKg > 0)) throw Error('Enter the measured weight in kilograms.');
   if (value.monthlyGBP != null && !(Number.isFinite(value.monthlyGBP) && value.monthlyGBP >= 0)) throw Error('Invalid monthly fee.');
   if (value.benefits != null && !Array.isArray(value.benefits)) throw Error('Benefits must be a list.');
   for (const benefit of value.benefits || []) {

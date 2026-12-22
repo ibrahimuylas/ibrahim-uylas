@@ -99,12 +99,31 @@ test('repository editor adds a new current food period and persists its correcti
   assert.equal(corrected.events.at(-1).value.meals,3);
 });
 
-test('third visit is a single planned appointment and groomers are unbooked options', () => {
-  const visits = eventsForDay(care,'2026-12-22');
-  assert.equal(visits.length,1);
-  assert.deepEqual([visits[0].kind, visits[0].status, visits[0].time, visits[0].appointmentLabel],
-    ['visit','planned','08:45','L4+KC']);
-  assert.equal(visits[0].vaccines,undefined);
+test('third visit retains its booking and groups three vaccinations with the measured weight', () => {
+  const events = eventsForDay(care,'2026-12-22');
+  assert.deepEqual(events.map(e => e.kind).sort(), ['vaccination','visit','weighing']);
+  assert.ok(events.every(e => e.status === 'completed' && !e.time));
+  const visit = care.events.find(r => r.id === 'third-puppy-appointment');
+  assert.equal(visit.history[0].value.appointmentLabel,'L4+KC');
+  assert.equal(visit.history[0].value.status,'planned');
+  assert.ok(events.filter(e => e.kind !== 'visit').every(e => e.visitId === visit.id));
+  assert.deepEqual(events.find(e => e.kind === 'vaccination').vaccines,
+    ['Nobivac DHP','Nobivac Lepto 4','Nobivac KC (intranasal)']);
+  assert.deepEqual(weightMeasurements(care).filter(e => e.date <= '2027-01-05').map(e => [e.date,e.weightKg]),
+    [['2026-12-01',3.7],['2026-12-15',4.6],['2026-12-22',5.38]]);
+});
+
+test('walk, weighing and collection are plans without an invented measurement or administration', () => {
+  assert.deepEqual(eventsForDay(care,'2026-12-26').map(e => [e.kind,e.status]), [['walk','planned']]);
+  const plans = eventsForDay(care,'2027-01-05');
+  assert.deepEqual(plans.map(e => e.kind).sort(), ['collection','weighing']);
+  assert.ok(plans.every(e => e.status === 'planned' && !e.time && !e.weightKg && !e.dose && !e.nextDate));
+  const record = care.events.find(r => r.id === plans.find(e => e.kind === 'weighing').id);
+  assert.equal(saveCareRecord(care,record.id,record.value),record);
+  assert.throws(() => saveCareRecord(care,record.id,{...record.value,status:'completed'}));
+});
+
+test('groomers are unbooked options', () => {
   assert.equal(new Set(care.groomers.map(g => g.url)).size,3);
   for (const g of care.groomers) assert.ok(care.events.every(r => !JSON.stringify(r.value).includes(g.name)));
 });

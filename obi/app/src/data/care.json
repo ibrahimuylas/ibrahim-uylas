@@ -252,17 +252,101 @@
     {
       "id": "third-puppy-appointment",
       "createdAt": "2026-12-15T10:05:59.334Z",
+      "updatedAt": "2026-12-22T21:22:00.798Z",
+      "history": [
+        {
+          "at": "2026-12-15T10:05:59.334Z",
+          "value": {
+            "kind": "visit",
+            "date": "2026-12-22",
+            "time": "08:45",
+            "status": "planned",
+            "title": "Third puppy vaccination appointment",
+            "clinic": "Ollie & Florrie Vets",
+            "appointmentLabel": "L4+KC",
+            "note": "Vaccine contents and the Lepto 4 interval will be confirmed with the clinic."
+          }
+        }
+      ],
+      "value": {
+        "date": "2026-12-22",
+        "status": "completed",
+        "kind": "visit",
+        "title": "Third puppy vaccination visit",
+        "clinic": "Ollie & Florrie Vets"
+      }
+    },
+    {
+      "id": "third-visit-vaccines",
+      "createdAt": "2026-12-22T21:22:00.798Z",
       "updatedAt": null,
       "history": [],
       "value": {
-        "kind": "visit",
         "date": "2026-12-22",
-        "time": "08:45",
+        "status": "completed",
+        "kind": "vaccination",
+        "title": "Vaccines given",
+        "visitId": "third-puppy-appointment",
+        "vaccines": [
+          "Nobivac DHP",
+          "Nobivac Lepto 4",
+          "Nobivac KC (intranasal)"
+        ]
+      }
+    },
+    {
+      "id": "third-visit-weight",
+      "createdAt": "2026-12-22T21:22:00.798Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "date": "2026-12-22",
+        "status": "completed",
+        "kind": "weighing",
+        "title": "Obi’s weigh-in",
+        "visitId": "third-puppy-appointment",
+        "weightKg": 5.38
+      }
+    },
+    {
+      "id": "first-walk",
+      "createdAt": "2026-12-22T21:22:00.798Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "date": "2026-12-26",
         "status": "planned",
-        "title": "Third puppy vaccination appointment",
+        "kind": "walk",
+        "title": "First outdoor walk",
+        "note": "According to her family, the vet said Obi could start outdoor walks 3–4 days after the 22 December visit."
+      }
+    },
+    {
+      "id": "january-2027-weighing",
+      "createdAt": "2026-12-22T21:22:00.798Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "date": "2027-01-05",
+        "status": "planned",
         "clinic": "Ollie & Florrie Vets",
-        "appointmentLabel": "L4+KC",
-        "note": "Vaccine contents and the Lepto 4 interval will be confirmed with the clinic."
+        "kind": "weighing",
+        "title": "Obi’s weigh-in",
+        "weightKg": null
+      }
+    },
+    {
+      "id": "january-2027-collection",
+      "createdAt": "2026-12-22T21:22:00.798Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "date": "2027-01-05",
+        "status": "planned",
+        "clinic": "Ollie & Florrie Vets",
+        "kind": "collection",
+        "title": "Collect parasite tablet from the clinic",
+        "note": "Tablet strength and date of administration at home to be confirmed."
       }
     }
   ],
