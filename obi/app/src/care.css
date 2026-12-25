@@ -112,9 +112,7 @@
 .feeding-now {background:#ebf0e9;border-radius:12px;padding:14px}
 .feeding p {margin:5px 0;font-size:.92rem;color:var(--secondary)}
 .feeding-now p:last-child {margin-bottom:0}
-.feeding-grams {display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0}
-.feeding-grams span {display:grid;font-size:.85rem}
-.feeding-grams b {font-size:1.12rem;font-weight:650}
+.feeding-step {border-block:1px solid #c8d5c8;margin:10px 0;padding:5px 0 10px}
 .feeding-review {display:block;border-left:3px solid #ae702a;padding-left:10px;margin:10px 0}
 .feeding summary {min-height:44px;align-content:center}
 .feeding table {width:100%;border-collapse:collapse;font-size:.9rem}

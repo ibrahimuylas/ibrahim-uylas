@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {CaretLeft, CaretRight, Check, Clock, X, ForkKnife, FirstAidKit, PawPrint} from '@phosphor-icons/react';
-import {feedingPlan} from './feeding';
+import {feedingPlan, feedingSteps} from './feeding';
 import archive from './data/archive.json';
 import data from './data/care.json';
 import {categories, statuses, eventsForDay, weightMeasurements} from './care';
@@ -60,11 +60,20 @@ function History({record}) {
   </div>;
 }
 const statusIcons = {completed:Check, planned:Clock, cancelled:X};
+const steps = new Map(feedingSteps(data).map(step => [step.date,step]));
+const dailyLabel = step => step.previous == null ? step.daily : `${step.previous} → ${step.daily}`;
+function portionLabel(step) {
+  const daily = `${dailyLabel(step)} ${t('g/day')}`;
+  if (!step.meals) return daily;
+  const approx = step.daily % step.meals ? '≈ ' : '';
+  return `${daily} · ${approx}${step.portion} ${t('g/meal')} (${t(`${step.meals} meals`)})`;
+}
+
 function EventRow({event, sharedStamp}) {
   const StatusIcon = statusIcons[event.status];
   const previewField = {visit:'clinic', vaccination:'vaccines', collection:'product', administration:'product', food:'product'}[event.kind];
   const value = event[previewField];
-  const preview = Array.isArray(value) ? value.map(item => t(item)).join(' · ') : t(value);
+  const preview = event.daily ? portionLabel(event) : Array.isArray(value) ? value.map(item => t(item)).join(' · ') : t(value);
   const record = recordById.get(event.id);
   const currentCard = event.id === data.currentFoodId || event.id === data.currentPlanId;
   const fields = currentCard ? [] : Object.keys(fieldLabels).filter(name =>
@@ -80,7 +89,7 @@ function EventRow({event, sharedStamp}) {
         {t(statuses[event.status])}{event.time && <> · <time>{event.time}</time></>}
       </small>
       {fields.length > 0 && <Fields value={event} names={fields}/>}
-      {!sharedStamp && <History record={record}/>}
+      {record && !sharedStamp && <History record={record}/>}
     </div>
   </div>;
 }
@@ -95,7 +104,7 @@ function DayRecords({date, events}) {
   const shared = new Set(ordered.filter((event, index) => {
     const current = recordById.get(event.id);
     const next = recordById.get(ordered[index + 1]?.id);
-    return !current.updatedAt && !current.history.length && current.createdAt === next?.createdAt;
+    return current && !current.updatedAt && !current.history.length && current.createdAt === next?.createdAt;
   }));
   return <section className="care-day"><h3 className="care-date">
     <time dateTime={date} aria-label={formatDate(date,{dateStyle:'full'})}>
@@ -118,7 +127,12 @@ function Calendar() {
     return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth()+months, day, 12));
   }
   const days = Array.from({length:offset(1,0).getUTCDate()}, (_,i) => month + '-' + String(i+1).padStart(2,'0'));
-  const byDay = new Map(days.map(date => [date, eventsForDay(data,date)]));
+  const byDay = new Map(days.map(date => {
+    const events = eventsForDay(data,date);
+    const step = steps.get(date);
+    if (step) events.push(step);
+    return [date,events];
+  }));
   const dated = days.filter(date => byDay.get(date).length);
   return <div className="care-calendar"><div className="care-toolbar">
     <div className="care-month"><button aria-label={t('Previous month')} onClick={() => setSelected(offset(-1,1).toISOString().slice(0,10))}><CaretLeft/></button>
@@ -129,10 +143,12 @@ function Calendar() {
     <div className="care-grid">{Array.from({length:7},(_,i) => <span className="care-weekday" key={i}>{formatDate('2026-12-'+String(7+i).padStart(2,'0'),{weekday:'short'})}</span>)}
     {Array.from({length:(first.getUTCDay()+6)%7},(_,i) => <span key={'blank'+i}/>)}
     {days.map(date => {
+      const step = steps.get(date);
       const labels = [...new Set(byDay.get(date).map(e => t(categories[e.kind])))];
       return <button key={date} aria-pressed={date === selected} aria-current={date === today ? 'date' : undefined}
-        aria-label={[formatDate(date),...labels].join(', ')} onClick={() => setSelected(date)}>
-        <b>{Number(date.slice(-2))}</b>{labels.map(label => <small key={label}>{label}</small>)}</button>;
+        aria-label={[formatDate(date),...labels,step && portionLabel(step)].filter(Boolean).join(', ')} onClick={() => setSelected(date)}>
+        <b>{Number(date.slice(-2))}</b>{labels.map(label => <small key={label}>{label}</small>)}
+        {step && <small>{step.daily} g</small>}</button>;
     })}</div><DayRecords date={selected} events={byDay.get(selected)}/></>}</div>;
 }
 function Card({title, Icon, children}) {
@@ -174,7 +190,7 @@ function WeightHistory() {
     ))}
   </figure>;
 }
-function WeeklyFood() {
+function WeeklyFood({food}) {
   const [date,setDate] = useState(() => londonDate.format(new Date()));
   useEffect(() => {
     const refresh = () => setDate(londonDate.format(new Date()));
@@ -186,36 +202,41 @@ function WeeklyFood() {
     };
   },[]);
   const plan = feedingPlan(data,archive.obi.birthDate,date);
-  if (!plan) return null;
-  const {weeks, latest, next, review, meals, rows, months, adult, band} = plan;
-  const current = rows[0];
+  if (!plan) return <p>{t(food.intake)}</p>;
+  const {weeks,latest,next,review,reviewDue,rows,months,adult,band,current} = plan;
   const shortDate = date => formatDate(date,{day:'numeric',month:'short'});
+  const step = current ?? rows[0];
   return <div className="feeding">
     <div className="feeding-now">
       <strong>{t('This week')} · {t(`${weeks} weeks old`)}</strong>
+      <p>{t('Owner-reported')} · {shortDate(food.date)}</p>
+      <strong>{t(food.intake)}</strong>
+      {step && <div className="feeding-step">
+        <p>{shortDate(step.date)} · {t(step.title)}</p>
+        <strong>{portionLabel(step)}</strong>
+      </div>}
       {adult ? <p>{t('Adult stage. Review the food and portion with the vet.')}</p> : <>
-        <p>{current.suggested ? t('Conditional suggestion') : t(`CSJ chart · ${months}-month column`)}</p>
-        <div className="feeding-grams">
-          <span><b>{current.daily} g</b>{t('Per day')}</span>
-          {meals && <span><b>≈ {current.portion} g</b>{t(`Per meal (${meals} meals)`)}</span>}
-        </div>
-        <p>{t('If estimated adult weight is 10–20 kg')}{current.suggested && <> · {t(`CSJ chart · ${months}-month column`)} · {band} {t('g/day')}</>}</p>
+        <p>{plan.nearColumn ? t(`CSJ reference · about ${months} months old`) : t(`CSJ chart · ${months}-month column`)} · {band} {t('g/day')}</p>
+        <p>{t('If estimated adult weight is 10–20 kg')}</p>
       </>}
     </div>
     {latest && <p>{t('Last weigh-in')} · {shortDate(latest.date)} · <Value name="weightKg" value={latest.weightKg}/></p>}
     {next && <p>{t('Planned weigh-in')} · {formatDate(next)}</p>}
     {review && <strong className="feeding-review">{t(latest ? 'New weight. Review portions before changing them.' : 'Weight needed for a portion review.')}</strong>}
+    {!adult && <p className={reviewDue ? 'feeding-review' : undefined}>
+      {t(reviewDue ? 'Portion review needed' : 'Portion review')} · {formatDate(data.feedingPlan.reviewOn)}
+      {plan.transition && <> · {t(`${plan.transition.months} months`)}</>}
+    </p>}
     {!adult && <details>
       <summary>{t('Weekly plan')}</summary>
-      <table>
+      {rows.length > 0 && <table>
         <thead><tr><th>{t('Week of')}</th><th>{t('g/day')}</th><th>{t('≈ g/meal')}</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.date}>
-          <th scope="row">{shortDate(row.date)}{row.suggested ? ' *' : ''}</th>
-          <td>{row.daily}</td><td>{row.portion ?? '—'}</td>
+          <th scope="row">{shortDate(row.date)}</th>
+          <td>{dailyLabel(row)}</td><td>{row.portion ?? '—'}</td>
         </tr>)}</tbody>
-      </table>
-      {plan.transition && <p>{shortDate(plan.transition.date)} · {t(`${plan.transition.months} months`)}</p>}
-      <p>{rows.some(r=>r.suggested) && t('* Conditional suggestion. ')}{t('Ranges come from CSJ. Portions may level off or decrease.')}</p>
+      </table>}
+      <p>{t('These steps are conditional. Only change the portion after review.')}</p>
       <p>{t('After each weigh-in, review body condition (BCS), growth, stools and veterinary advice.')}</p>
       <p>{t('Deduct training kibble from the daily ration and account for other treats. Keep treats below 10% of daily calories.')}</p>
     </details>}
@@ -230,8 +251,7 @@ export function CareCalendar() {
     <div className="care-layout"><Calendar/><aside>
       <Card title="Weight history" Icon={PawPrint}><WeightHistory/></Card>
       <Card title="Current Food" Icon={ForkKnife}><h3>{food.value.product}</h3>
-        <WeeklyFood/>
-        <p>{t(food.value.intake)}</p>
+        <WeeklyFood food={food.value}/>
         <p>{t('Recorded on')} {formatDate(food.value.date)}</p><Fields value={food.value} names={['feedingSince','meals','mealTimes','started']}/>
         {food.value.url && <a href={food.value.url}>{t(food.value.feedingSince ? 'Manufacturer’s feeding chart' : 'Product page')}</a>}
         <History record={food}/></Card>

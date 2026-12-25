@@ -11,14 +11,32 @@ function milestone(birth, months) {
   return Date.UTC(year,month-1+months,Math.min(day,lastDay));
 }
 
+export function feedingSteps(data) {
+  const config = data.feedingPlan;
+  const food = data.events.find(e => e.id === data.currentFoodId)?.value;
+  if (!config || !food || food.product !== config.product) return [];
+  const meals = Number.isInteger(food.meals) && food.meals > 0 ? food.meals : null;
+  const entries = Object.entries(config.weeklyGrams ?? {})
+    .filter(([date, daily]) => date < config.reviewOn && Number.isFinite(daily) && daily > 0)
+    .sort(([a],[b]) => a.localeCompare(b));
+  return entries.map(([date,daily],i) => ({
+    id:'portion-'+date, kind:'food', status:'planned', date, daily, meals,
+    previous:i ? entries[i-1][1] : null, portion:meals ? Math.round(daily/meals) : null,
+    title:i ? 'Conditional portion change' : 'Starting portion review'
+  }));
+}
+
 export function feedingPlan(data, birth, today) {
   const config = data.feedingPlan;
   const food = data.events.find(e => e.id === data.currentFoodId)?.value;
   if (!birth || !config || !food || food.product !== config.product || food.date > today) return null;
-  const guide = date => bands.findLast(([months]) => milestone(birth,months) <= Date.parse(date));
-  const current = guide(today);
-  if (!current) return null;
-  const nextBand = bands[bands.indexOf(current)+1];
+  // Match the closest puppy column, keeping the adult transition exact.
+  const time = Date.parse(today);
+  if (time < milestone(birth,2)) return null;
+  const adult = time >= milestone(birth,18);
+  const distance = ([months]) => Math.abs(time - milestone(birth,months));
+  const current = adult ? bands.at(-1) : bands.slice(0,-1).reduce((a,b) => distance(a) < distance(b) ? a : b);
+  const nextBand = bands.find(([months]) => milestone(birth,months) === Date.parse(config.reviewOn));
   const transition = nextBand && {
     months:nextBand[0], date:new Date(milestone(birth,nextBand[0])).toISOString().slice(0,10)
   };
@@ -30,17 +48,8 @@ export function feedingPlan(data, birth, today) {
   const next = data.events.map(e => e.value)
     .filter(e => e.kind === 'weighing' && e.status === 'planned' && e.date >= today)
     .map(e => e.date).sort()[0];
-  const meals = Number.isInteger(food.meals) && food.meals > 0 ? food.meals : null;
-  const rows = [];
-  for (let i=0; i<6; i++) {
-    const date = new Date(Date.parse(birth)+(weeks+i)*week).toISOString().slice(0,10);
-    const [,low,high] = guide(i ? date : today);
-    if (!low) break;
-    const target = config.weeklyGrams?.[date];
-    const grams = target ? [target] : [low,high];
-    rows.push({date, suggested:!!target, daily:grams.join('–'),
-      portion:meals ? grams.map(g=>Math.round(g/meals)).join('–') : null});
-  }
-  return {weeks,transition,latest,next,review,meals,rows,months:current[0],adult:current[0]===18,
-    band:current.slice(1).join('–')};
+  const reviewDue = today >= config.reviewOn;
+  const rows = adult || reviewDue ? [] : feedingSteps(data).filter(step => Date.parse(step.date)+week > time);
+  return {weeks,transition,nearColumn:distance(current) <= 2*week,latest,next,review,reviewDue,rows,months:current[0],adult,
+    current:rows.find(step => step.date <= today), band:current.slice(1).join('–')};
 }

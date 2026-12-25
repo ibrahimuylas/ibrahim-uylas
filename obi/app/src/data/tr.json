@@ -448,5 +448,14 @@
   "Ranges come from CSJ. Portions may level off or decrease.": "Aralıklar CSJ tablosundan alınmıştır. Porsiyon ileride sabit kalabilir veya azalabilir.",
   "After each weigh-in, review body condition (BCS), growth, stools and veterinary advice.": "Her tartımda vücut kondisyonunu (BCS), büyüme eğrisini, dışkıyı ve veteriner önerisini birlikte değerlendirin.",
   "Deduct training kibble from the daily ration and account for other treats. Keep treats below 10% of daily calories.": "Eğitimde verilen kuru mamayı günlük porsiyondan düşün. Diğer ödülleri de hesaba katın. Ödüller günlük kalorinin %10’undan az olmalı.",
-  "Adult stage. Review the food and portion with the vet.": "Yetişkinlik dönemi. Mama ve porsiyonu veterinerle değerlendirin."
+  "Adult stage. Review the food and portion with the vet.": "Yetişkinlik dönemi. Mama ve porsiyonu veterinerle değerlendirin.",
+  "Up to 200 g/day (≈ 67 g per meal at 200 g across 3 meals).": "Günde 200 g’a kadar (200 g için 3 öğünde ≈ 67 g/öğün).",
+  "Starting portion review": "Başlangıç porsiyonu kontrolü",
+  "Conditional portion change": "Koşullu porsiyon değişikliği",
+  "g/meal": "g/öğün",
+  "{0} meals": "{0} öğün",
+  "CSJ reference · about {0} months old": "CSJ referansı · yaklaşık {0} aylık",
+  "Portion review needed": "Porsiyon yeniden değerlendirilmeli",
+  "Portion review": "Porsiyon değerlendirmesi",
+  "These steps are conditional. Only change the portion after review.": "Bu adımlar koşulludur. Porsiyonu yalnızca değerlendirme sonrasında değiştirin."
 }
