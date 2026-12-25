@@ -1,5 +1,7 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {CaretLeft, CaretRight, Check, Clock, X, ForkKnife, FirstAidKit, PawPrint} from '@phosphor-icons/react';
+import {feedingPlan} from './feeding';
+import archive from './data/archive.json';
 import data from './data/care.json';
 import {categories, statuses, eventsForDay, weightMeasurements} from './care';
 import {translate as t, locale} from './i18n';
@@ -8,7 +10,8 @@ import './care.css';
 
 const language = locale === 'tr' ? 'tr-TR' : 'en-GB';
 const zone = 'Europe/London';
-const today = new Intl.DateTimeFormat('sv-SE', {timeZone:zone}).format(new Date());
+const londonDate = new Intl.DateTimeFormat('sv-SE', {timeZone:zone});
+const today = londonDate.format(new Date());
 const money = new Intl.NumberFormat(language, {style:'currency', currency:'GBP'});
 const recordById = new Map(data.events.map(record => [record.id, record]));
 const fieldLabels = {
@@ -171,6 +174,54 @@ function WeightHistory() {
     ))}
   </figure>;
 }
+function WeeklyFood() {
+  const [date,setDate] = useState(() => londonDate.format(new Date()));
+  useEffect(() => {
+    const refresh = () => setDate(londonDate.format(new Date()));
+    const timer = setInterval(refresh,60000);
+    document.addEventListener('visibilitychange',refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
+    };
+  },[]);
+  const plan = feedingPlan(data,archive.obi.birthDate,date);
+  if (!plan) return null;
+  const {weeks, latest, next, review, meals, rows, months, adult, band} = plan;
+  const current = rows[0];
+  const shortDate = date => formatDate(date,{day:'numeric',month:'short'});
+  return <div className="feeding">
+    <div className="feeding-now">
+      <strong>{t('This week')} · {t(`${weeks} weeks old`)}</strong>
+      {adult ? <p>{t('Adult stage. Review the food and portion with the vet.')}</p> : <>
+        <p>{current.suggested ? t('Conditional suggestion') : t(`CSJ chart · ${months}-month column`)}</p>
+        <div className="feeding-grams">
+          <span><b>{current.daily} g</b>{t('Per day')}</span>
+          {meals && <span><b>≈ {current.portion} g</b>{t(`Per meal (${meals} meals)`)}</span>}
+        </div>
+        <p>{t('If estimated adult weight is 10–20 kg')}{current.suggested && <> · {t(`CSJ chart · ${months}-month column`)} · {band} {t('g/day')}</>}</p>
+      </>}
+    </div>
+    {latest && <p>{t('Last weigh-in')} · {shortDate(latest.date)} · <Value name="weightKg" value={latest.weightKg}/></p>}
+    {next && <p>{t('Planned weigh-in')} · {formatDate(next)}</p>}
+    {review && <strong className="feeding-review">{t(latest ? 'New weight. Review portions before changing them.' : 'Weight needed for a portion review.')}</strong>}
+    {!adult && <details>
+      <summary>{t('Weekly plan')}</summary>
+      <table>
+        <thead><tr><th>{t('Week of')}</th><th>{t('g/day')}</th><th>{t('≈ g/meal')}</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.date}>
+          <th scope="row">{shortDate(row.date)}{row.suggested ? ' *' : ''}</th>
+          <td>{row.daily}</td><td>{row.portion ?? '—'}</td>
+        </tr>)}</tbody>
+      </table>
+      {plan.transition && <p>{shortDate(plan.transition.date)} · {t(`${plan.transition.months} months`)}</p>}
+      <p>{rows.some(r=>r.suggested) && t('* Conditional suggestion. ')}{t('Ranges come from CSJ. Portions may level off or decrease.')}</p>
+      <p>{t('After each weigh-in, review body condition (BCS), growth, stools and veterinary advice.')}</p>
+      <p>{t('Deduct training kibble from the daily ration and account for other treats. Keep treats below 10% of daily calories.')}</p>
+    </details>}
+  </div>;
+}
+
 export function CareCalendar() {
   const food = recordById.get(data.currentFoodId), plan = recordById.get(data.currentPlanId), clinic = data.clinic;
   return <section className="collection-page care-page"><div className="page-heading">
@@ -178,7 +229,9 @@ export function CareCalendar() {
     <p><Clock aria-hidden="true"/> {t('London time')}</p></div>
     <div className="care-layout"><Calendar/><aside>
       <Card title="Weight history" Icon={PawPrint}><WeightHistory/></Card>
-      <Card title="Current Food" Icon={ForkKnife}><h3>{food.value.product}</h3><p>{t(food.value.intake)}</p>
+      <Card title="Current Food" Icon={ForkKnife}><h3>{food.value.product}</h3>
+        <WeeklyFood/>
+        <p>{t(food.value.intake)}</p>
         <p>{t('Recorded on')} {formatDate(food.value.date)}</p><Fields value={food.value} names={['feedingSince','meals','mealTimes','started']}/>
         {food.value.url && <a href={food.value.url}>{t(food.value.feedingSince ? 'Manufacturer’s feeding chart' : 'Product page')}</a>}
         <History record={food}/></Card>

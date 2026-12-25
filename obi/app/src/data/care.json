@@ -1,5 +1,5 @@
 {
-  "currentFoodId": "food-december-update",
+  "currentFoodId": "food-december-25",
   "currentPlanId": "little-paws",
   "clinic": {
     "name": "Ollie & Florrie Vets",
@@ -348,6 +348,25 @@
         "title": "Collect parasite tablet from the clinic",
         "note": "Tablet strength and date of administration at home to be confirmed."
       }
+    },
+    {
+      "id": "food-december-25",
+      "createdAt": "2026-12-25T11:56:52.941Z",
+      "updatedAt": null,
+      "history": [],
+      "value": {
+        "kind": "food",
+        "date": "2026-12-25",
+        "status": "completed",
+        "title": "Current food recorded",
+        "product": "CSJ Little Champ! (Puppy)",
+        "intake": "Up to 200 g per day (owner-reported).",
+        "started": null,
+        "meals": 3,
+        "url": "https://www.csjk9.com/productcart/pc/viewPrd.asp?idproduct=22",
+        "mealTimes": "06:00 · 12:00 · 18:00",
+        "feedingSince": "Since puppyhood"
+      }
     }
   ],
   "groomers": [
@@ -369,5 +388,17 @@
       "url": "https://www.trimdogsgroomingsalon.co.uk/dog-grooming-orpington-kent",
       "note": "Ask about puppy baths and requirements before booking."
     }
-  ]
+  ],
+  "feedingPlan": {
+    "product": "CSJ Little Champ! (Puppy)",
+    "baselineWeightId": "third-visit-weight",
+    "baselineVersion": "2026-12-22T21:22:00.798Z",
+    "weeklyGrams": {
+      "2026-12-29": 200,
+      "2027-01-05": 210,
+      "2027-01-12": 220,
+      "2027-01-19": 230,
+      "2027-01-26": 240
+    }
+  }
 }

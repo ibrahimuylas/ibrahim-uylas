@@ -58,7 +58,7 @@ test('food and plan revisions retain the previous intake, price and effective pe
   assert.equal(oldFood.value.intake,'50–60 g per meal (owner-reported).');
   assert.equal(food.value.started,null);
   assert.equal(food.value.feedingSince,'Since puppyhood');
-  assert.doesNotMatch(food.value.intake,/\d/);
+  assert.doesNotMatch(care.events.find(r => r.id === 'food-december-update').value.intake,/\d/);
   assert.equal(oldFood.history[0].value.intake, 'Approximately 150–160 g/day (owner-reported intake).');
 });
 

@@ -107,3 +107,18 @@
 }
 .care-groomers {list-style:none;padding:0;margin:0}
 .care-groomers li {padding:8px 0;border-top:1px solid var(--line)}
+
+.feeding {font-variant-numeric:tabular-nums;margin:12px 0 16px}
+.feeding-now {background:#ebf0e9;border-radius:12px;padding:14px}
+.feeding p {margin:5px 0;font-size:.92rem;color:var(--secondary)}
+.feeding-now p:last-child {margin-bottom:0}
+.feeding-grams {display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0}
+.feeding-grams span {display:grid;font-size:.85rem}
+.feeding-grams b {font-size:1.12rem;font-weight:650}
+.feeding-review {display:block;border-left:3px solid #ae702a;padding-left:10px;margin:10px 0}
+.feeding summary {min-height:44px;align-content:center}
+.feeding table {width:100%;border-collapse:collapse;font-size:.9rem}
+.feeding :is(th,td) {text-align:right;padding:6px 2px;border-bottom:1px solid var(--line)}
+.feeding th:first-child {text-align:left}
+.feeding tbody th {font-weight:500}
+.feeding tbody tr:first-child {background:#ebf0e9}
